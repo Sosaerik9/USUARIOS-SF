@@ -100,7 +100,7 @@
               <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Gestor de Usuarios - Lote 2</h1>
               <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Nuevo</span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-400">Guardado local independiente · 100 cuentas nuevas (sin o, l, 0)</p>
+            <p class="text-xs sm:text-sm text-slate-400">Guardado local independiente · 100 usuarios de 5 caracteres (sin o, l, 0)</p>
           </div>
         </div>
 
@@ -216,119 +216,119 @@
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-500">
-    Gestor de Usuarios - Lote 2 · Guardado automático independiente (<code class="text-slate-400">gestor_usuarios_lote2</code>).
+    Gestor de Usuarios - Lote 2 · Guardado automático independiente (<code class="text-slate-400">gestor_usuarios_lote2_5c</code>).
   </footer>
 
   <script>
     // =========================================================================
-    // DATOS PRECARGADOS LOTE 2 (100 pares únicos: 2 letras + 2 números / 3 números + 1 letra)
-    // Sin letras 'o', 'l' y sin número '0'. Letras iniciales: f, g, h, j, k, m, n, p, q, r, s, t, v, w, x, y, z
+    // DATOS PRECARGADOS LOTE 2 (100 usuarios de 5 caracteres + claves de 4 caracteres)
+    // Sin letras 'o', 'l' y sin número '0'.
     // =========================================================================
     const INITIAL_ACCOUNTS = [
-      { id: 1, user: "fa12", pass: "213f" },
-      { id: 2, user: "fb24", pass: "324g" },
-      { id: 3, user: "fc35", pass: "435h" },
-      { id: 4, user: "fd46", pass: "546j" },
-      { id: 5, user: "fe57", pass: "657k" },
-      { id: 6, user: "fg68", pass: "768m" },
-      { id: 7, user: "ga13", pass: "879n" },
-      { id: 8, user: "gb25", pass: "913p" },
-      { id: 9, user: "gc36", pass: "125q" },
-      { id: 10, user: "gd47", pass: "236r" },
-      { id: 11, user: "ge58", pass: "347s" },
-      { id: 12, user: "gf69", pass: "458t" },
-      { id: 13, user: "ha14", pass: "569v" },
-      { id: 14, user: "hb26", pass: "671w" },
-      { id: 15, user: "hc37", pass: "782x" },
-      { id: 16, user: "hd48", pass: "893y" },
-      { id: 17, user: "he59", pass: "921z" },
-      { id: 18, user: "hf71", pass: "134a" },
-      { id: 19, user: "ja15", pass: "245b" },
-      { id: 20, user: "jb27", pass: "356c" },
-      { id: 21, user: "jc38", pass: "467d" },
-      { id: 22, user: "jd49", pass: "578e" },
-      { id: 23, user: "je61", pass: "689f" },
-      { id: 24, user: "jf72", pass: "791g" },
-      { id: 25, user: "ka16", pass: "812h" },
-      { id: 26, user: "kb28", pass: "923j" },
-      { id: 27, user: "kc39", pass: "145k" },
-      { id: 28, user: "kd51", pass: "256m" },
-      { id: 29, user: "ke62", pass: "367n" },
-      { id: 30, user: "kf73", pass: "478p" },
-      { id: 31, user: "ma17", pass: "589q" },
-      { id: 32, user: "mb29", pass: "691r" },
-      { id: 33, user: "mc41", pass: "712s" },
-      { id: 34, user: "md52", pass: "823t" },
-      { id: 35, user: "me63", pass: "934v" },
-      { id: 36, user: "mf74", pass: "156w" },
-      { id: 37, user: "na18", pass: "267x" },
-      { id: 38, user: "nb31", pass: "378y" },
-      { id: 39, user: "nc42", pass: "489z" },
-      { id: 40, user: "nd53", pass: "591a" },
-      { id: 41, user: "ne64", pass: "612b" },
-      { id: 42, user: "nf75", pass: "723c" },
-      { id: 43, user: "pa19", pass: "834d" },
-      { id: 44, user: "pb32", pass: "945e" },
-      { id: 45, user: "pc43", pass: "167f" },
-      { id: 46, user: "pd54", pass: "278g" },
-      { id: 47, user: "pe65", pass: "389h" },
-      { id: 48, user: "pf76", pass: "491j" },
-      { id: 49, user: "qa21", pass: "512k" },
-      { id: 50, user: "qb33", pass: "623m" },
-      { id: 51, user: "qc44", pass: "734n" },
-      { id: 52, user: "qd55", pass: "845p" },
-      { id: 53, user: "qe66", pass: "956q" },
-      { id: 54, user: "qf77", pass: "178r" },
-      { id: 55, user: "ra22", pass: "289s" },
-      { id: 56, user: "rb34", pass: "391t" },
-      { id: 57, user: "rc45", pass: "412v" },
-      { id: 58, user: "rd56", pass: "523w" },
-      { id: 59, user: "re67", pass: "634x" },
-      { id: 60, user: "rf78", pass: "745y" },
-      { id: 61, user: "sa23", pass: "856z" },
-      { id: 62, user: "sb35", pass: "967a" },
-      { id: 63, user: "sc46", pass: "189b" },
-      { id: 64, user: "sd57", pass: "291c" },
-      { id: 65, user: "se68", pass: "312d" },
-      { id: 66, user: "sf79", pass: "423e" },
-      { id: 67, user: "ta24", pass: "534f" },
-      { id: 68, user: "tb36", pass: "645g" },
-      { id: 69, user: "tc47", pass: "756h" },
-      { id: 70, user: "td58", pass: "867j" },
-      { id: 71, user: "te69", pass: "978k" },
-      { id: 72, user: "tf81", pass: "192m" },
-      { id: 73, user: "va25", pass: "214n" },
-      { id: 74, user: "vb37", pass: "325p" },
-      { id: 75, user: "vc48", pass: "436q" },
-      { id: 76, user: "vd59", pass: "547r" },
-      { id: 77, user: "ve71", pass: "658s" },
-      { id: 78, user: "vf82", pass: "769t" },
-      { id: 79, user: "wa26", pass: "871v" },
-      { id: 80, user: "wb38", pass: "982w" },
-      { id: 81, user: "wc49", pass: "113x" },
-      { id: 82, user: "wd61", pass: "224y" },
-      { id: 83, user: "we72", pass: "335z" },
-      { id: 84, user: "wf83", pass: "446a" },
-      { id: 85, user: "xa27", pass: "557b" },
-      { id: 86, user: "xb39", pass: "668c" },
-      { id: 87, user: "xc51", pass: "779d" },
-      { id: 88, user: "xd62", pass: "881e" },
-      { id: 89, user: "xe73", pass: "992f" },
-      { id: 90, user: "xf84", pass: "126g" },
-      { id: 91, user: "ya28", pass: "237h" },
-      { id: 92, user: "yb41", pass: "348j" },
-      { id: 93, user: "yc52", pass: "459k" },
-      { id: 94, user: "yd63", pass: "561m" },
-      { id: 95, user: "ye74", pass: "672n" },
-      { id: 96, user: "za29", pass: "783p" },
-      { id: 97, user: "zb42", pass: "894q" },
-      { id: 98, user: "zc53", pass: "915r" },
-      { id: 99, user: "zd64", pass: "136s" },
-      { id: 100, user: "ze75", pass: "247t" }
+      { id: 1, user: "fa112", pass: "213f" },
+      { id: 2, user: "fb124", pass: "324g" },
+      { id: 3, user: "fc135", pass: "435h" },
+      { id: 4, user: "fd146", pass: "546j" },
+      { id: 5, user: "fe157", pass: "657k" },
+      { id: 6, user: "fg168", pass: "768m" },
+      { id: 7, user: "ga113", pass: "879n" },
+      { id: 8, user: "gb125", pass: "913p" },
+      { id: 9, user: "gc136", pass: "125q" },
+      { id: 10, user: "gd147", pass: "236r" },
+      { id: 11, user: "ge158", pass: "347s" },
+      { id: 12, user: "gf169", pass: "458t" },
+      { id: 13, user: "ha114", pass: "569v" },
+      { id: 14, user: "hb126", pass: "671w" },
+      { id: 15, user: "hc137", pass: "782x" },
+      { id: 16, user: "hd148", pass: "893y" },
+      { id: 17, user: "he159", pass: "921z" },
+      { id: 18, user: "hf171", pass: "134a" },
+      { id: 19, user: "ja115", pass: "245b" },
+      { id: 20, user: "jb127", pass: "356c" },
+      { id: 21, user: "jc138", pass: "467d" },
+      { id: 22, user: "jd149", pass: "578e" },
+      { id: 23, user: "je161", pass: "689f" },
+      { id: 24, user: "jf172", pass: "791g" },
+      { id: 25, user: "ka116", pass: "812h" },
+      { id: 26, user: "kb128", pass: "923j" },
+      { id: 27, user: "kc139", pass: "145k" },
+      { id: 28, user: "kd151", pass: "256m" },
+      { id: 29, user: "ke162", pass: "367n" },
+      { id: 30, user: "kf173", pass: "478p" },
+      { id: 31, user: "ma117", pass: "589q" },
+      { id: 32, user: "mb129", pass: "691r" },
+      { id: 33, user: "mc141", pass: "712s" },
+      { id: 34, user: "md152", pass: "823t" },
+      { id: 35, user: "me163", pass: "934v" },
+      { id: 36, user: "mf174", pass: "156w" },
+      { id: 37, user: "na118", pass: "267x" },
+      { id: 38, user: "nb131", pass: "378y" },
+      { id: 39, user: "nc142", pass: "489z" },
+      { id: 40, user: "nd153", pass: "591a" },
+      { id: 41, user: "ne164", pass: "612b" },
+      { id: 42, user: "nf175", pass: "723c" },
+      { id: 43, user: "pa119", pass: "834d" },
+      { id: 44, user: "pb132", pass: "945e" },
+      { id: 45, user: "pc143", pass: "167f" },
+      { id: 46, user: "pd154", pass: "278g" },
+      { id: 47, user: "pe165", pass: "389h" },
+      { id: 48, user: "pf176", pass: "491j" },
+      { id: 49, user: "qa121", pass: "512k" },
+      { id: 50, user: "qb133", pass: "623m" },
+      { id: 51, user: "qc144", pass: "734n" },
+      { id: 52, user: "qd155", pass: "845p" },
+      { id: 53, user: "qe166", pass: "956q" },
+      { id: 54, user: "qf177", pass: "178r" },
+      { id: 55, user: "ra122", pass: "289s" },
+      { id: 56, user: "rb134", pass: "391t" },
+      { id: 57, user: "rc145", pass: "412v" },
+      { id: 58, user: "rd156", pass: "523w" },
+      { id: 59, user: "re167", pass: "634x" },
+      { id: 60, user: "rf178", pass: "745y" },
+      { id: 61, user: "sa123", pass: "856z" },
+      { id: 62, user: "sb135", pass: "967a" },
+      { id: 63, user: "sc146", pass: "189b" },
+      { id: 64, user: "sd157", pass: "291c" },
+      { id: 65, user: "se168", pass: "312d" },
+      { id: 66, user: "sf179", pass: "423e" },
+      { id: 67, user: "ta124", pass: "534f" },
+      { id: 68, user: "tb136", pass: "645g" },
+      { id: 69, user: "tc147", pass: "756h" },
+      { id: 70, user: "td158", pass: "867j" },
+      { id: 71, user: "te169", pass: "978k" },
+      { id: 72, user: "tf181", pass: "192m" },
+      { id: 73, user: "va125", pass: "214n" },
+      { id: 74, user: "vb137", pass: "325p" },
+      { id: 75, user: "vc148", pass: "436q" },
+      { id: 76, user: "vd159", pass: "547r" },
+      { id: 77, user: "ve171", pass: "658s" },
+      { id: 78, user: "vf182", pass: "769t" },
+      { id: 79, user: "wa126", pass: "871v" },
+      { id: 80, user: "wb138", pass: "982w" },
+      { id: 81, user: "wc149", pass: "113x" },
+      { id: 82, user: "wd161", pass: "224y" },
+      { id: 83, user: "we172", pass: "335z" },
+      { id: 84, user: "wf183", pass: "446a" },
+      { id: 85, user: "xa127", pass: "557b" },
+      { id: 86, user: "xb139", pass: "668c" },
+      { id: 87, user: "xc151", pass: "779d" },
+      { id: 88, user: "xd162", pass: "881e" },
+      { id: 89, user: "xe173", pass: "992f" },
+      { id: 90, user: "xf184", pass: "126g" },
+      { id: 91, user: "ya128", pass: "237h" },
+      { id: 92, user: "yb141", pass: "348j" },
+      { id: 93, user: "yc152", pass: "459k" },
+      { id: 94, user: "yd163", pass: "561m" },
+      { id: 95, user: "ye174", pass: "672n" },
+      { id: 96, user: "za129", pass: "783p" },
+      { id: 97, user: "zb142", pass: "894q" },
+      { id: 98, user: "zc153", pass: "915r" },
+      { id: 99, user: "zd164", pass: "136s" },
+      { id: 100, user: "ze175", pass: "247t" }
     ];
 
-    // Clave única para no mezclarse con el primer gestor
-    const STORAGE_KEY = 'gestor_usuarios_lote2';
+    // Clave única para no mezclarse con otros lotes
+    const STORAGE_KEY = 'gestor_usuarios_lote2_5c';
 
     // Estado de la aplicación
     let state = [];
@@ -376,7 +376,7 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length === 100) {
+          if (Array.isArray(parsed) && parsed.length === INITIAL_ACCOUNTS.length) {
             return parsed;
           }
         }
@@ -778,7 +778,6 @@
       markAsAssigned(next);
       copyToClipboard(text, null, `¡Cuenta #${next.id} copiada y marcada como asignada! (${next.user} / ${next.pass})`);
 
-      // Asegurar que sea visible para hacer scroll y resaltar
       if (currentFilter === 'available' || searchQuery.trim() !== '') {
         currentFilter = 'all';
         searchQuery = '';
@@ -823,7 +822,7 @@
       const link = document.createElement('a');
       const dateStr = new Date().toISOString().slice(0, 10);
       link.setAttribute('href', url);
-      link.setAttribute('download', `usuarios_lote2_respaldo_${dateStr}.csv`);
+      link.setAttribute('download', `usuarios_lote2_5c_respaldo_${dateStr}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
