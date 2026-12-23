@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Usuarios - Lote 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter y JetBrains Mono de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    @keyframes highlightPulse {
+      0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.75); border-color: rgba(99, 102, 241, 1); }
+      50% { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0); border-color: rgba(129, 140, 248, 1); }
+      100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+    .pulse-highlight {
+      animation: highlightPulse 1.6s ease-out;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal de Confirmación para Reiniciar -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+      <div class="flex items-center gap-3 text-amber-400 mb-3">
+        <div class="p-2.5 bg-amber-500/10 rounded-xl">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-white">¿Reiniciar Lote 2?</h3>
+      </div>
+      <p class="text-slate-300 text-sm leading-relaxed mb-6">
+        Esta acción marcará las <strong>100 cuentas del Lote 2</strong> nuevamente como <span class="text-emerald-400 font-medium">Disponibles</span> y borrará sus notas de clientes y fechas de asignación. <strong>No afectará los datos de tu primer gestor.</strong>
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="cancel-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer">
+          Cancelar
+        </button>
+        <button id="confirm-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 transition-colors shadow-lg shadow-rose-900/30 cursor-pointer">
+          Sí, reiniciar todo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <!-- Fila Título y Acciones Principales -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-900/40 shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Gestor de Usuarios - Lote 2</h1>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Nuevo</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400">Guardado local independiente · 100 cuentas nuevas (sin o, l, 0)</p>
+          </div>
+        </div>
+
+        <!-- Botones de Utilidad -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="next-available-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-all shadow-lg shadow-indigo-900/30 active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+            </svg>
+            Siguiente disponible
+          </button>
+
+          <button id="export-csv-btn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer" title="Descargar respaldo en formato CSV">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span class="hidden sm:inline">Exportar CSV</span>
+          </button>
+
+          <button id="reset-all-btn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-800/60 transition-all active:scale-95 cursor-pointer" title="Reiniciar todas las cuentas del Lote 2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span class="hidden sm:inline">Reiniciar todo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Resumen Numérico y Barra de Progreso -->
+      <div class="mt-4 pt-4 border-t border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- Tarjetas de métricas -->
+        <div class="lg:col-span-5 grid grid-cols-3 gap-2.5">
+          <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Total</span>
+            <span id="stat-total" class="text-base sm:text-lg font-bold text-white font-mono">100</span>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-xs font-medium text-emerald-300">Disponibles</span>
+            <span id="stat-available" class="text-base sm:text-lg font-bold text-emerald-400 font-mono">100</span>
+          </div>
+          <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="text-xs font-medium text-amber-300">Asignados</span>
+            <span id="stat-assigned" class="text-base sm:text-lg font-bold text-amber-400 font-mono">0</span>
+          </div>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="lg:col-span-7 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">Progreso de asignación (Lote 2)</span>
+            <span id="progress-percent" class="text-indigo-400 font-semibold font-mono">0% asignado</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500 ease-out rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Barra de Búsqueda y Filtros -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <!-- Buscador -->
+      <div class="relative flex-1 max-w-xl">
+        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Buscar por #, usuario, contraseña o nota de cliente..."
+          class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-11 pr-10 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition-all"
+        />
+        <button id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" title="Limpiar búsqueda">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Pestañas de Filtro -->
+      <div class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
+        <button data-filter="all" class="filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer bg-slate-700 text-white shadow">
+          Todos
+        </button>
+        <button data-filter="available" class="filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer text-slate-400 hover:text-emerald-300">
+          Disponibles
+        </button>
+        <button data-filter="assigned" class="filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer text-slate-400 hover:text-amber-300">
+          Asignados
+        </button>
+      </div>
+    </div>
+
+    <!-- Contador de resultados filtrados -->
+    <div id="results-info" class="text-xs text-slate-400 mb-4 hidden"></div>
+
+    <!-- Lista / Cuadrícula de Cuentas -->
+    <div id="accounts-list" class="grid grid-cols-1 gap-3"></div>
+
+    <!-- Estado vacío cuando no hay coincidencias -->
+    <div id="empty-state" class="hidden text-center py-16 px-4 bg-slate-900/50 border border-slate-800 rounded-2xl">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-500">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-white mb-1">No se encontraron cuentas</h3>
+      <p class="text-sm text-slate-400">Prueba cambiando el filtro o limpiando el término de búsqueda.</p>
+    </div>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-500">
+    Gestor de Usuarios - Lote 2 · Guardado automático independiente (<code class="text-slate-400">gestor_usuarios_lote2</code>).
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATOS PRECARGADOS LOTE 2 (100 pares únicos: 2 letras + 2 números / 3 números + 1 letra)
+    // Sin letras 'o', 'l' y sin número '0'. Letras iniciales: f, g, h, j, k, m, n, p, q, r, s, t, v, w, x, y, z
+    // =========================================================================
+    const INITIAL_ACCOUNTS = [
+      { id: 1, user: "fa12", pass: "213f" },
+      { id: 2, user: "fb24", pass: "324g" },
+      { id: 3, user: "fc35", pass: "435h" },
+      { id: 4, user: "fd46", pass: "546j" },
+      { id: 5, user: "fe57", pass: "657k" },
+      { id: 6, user: "fg68", pass: "768m" },
+      { id: 7, user: "ga13", pass: "879n" },
+      { id: 8, user: "gb25", pass: "913p" },
+      { id: 9, user: "gc36", pass: "125q" },
+      { id: 10, user: "gd47", pass: "236r" },
+      { id: 11, user: "ge58", pass: "347s" },
+      { id: 12, user: "gf69", pass: "458t" },
+      { id: 13, user: "ha14", pass: "569v" },
+      { id: 14, user: "hb26", pass: "671w" },
+      { id: 15, user: "hc37", pass: "782x" },
+      { id: 16, user: "hd48", pass: "893y" },
+      { id: 17, user: "he59", pass: "921z" },
+      { id: 18, user: "hf71", pass: "134a" },
+      { id: 19, user: "ja15", pass: "245b" },
+      { id: 20, user: "jb27", pass: "356c" },
+      { id: 21, user: "jc38", pass: "467d" },
+      { id: 22, user: "jd49", pass: "578e" },
+      { id: 23, user: "je61", pass: "689f" },
+      { id: 24, user: "jf72", pass: "791g" },
+      { id: 25, user: "ka16", pass: "812h" },
+      { id: 26, user: "kb28", pass: "923j" },
+      { id: 27, user: "kc39", pass: "145k" },
+      { id: 28, user: "kd51", pass: "256m" },
+      { id: 29, user: "ke62", pass: "367n" },
+      { id: 30, user: "kf73", pass: "478p" },
+      { id: 31, user: "ma17", pass: "589q" },
+      { id: 32, user: "mb29", pass: "691r" },
+      { id: 33, user: "mc41", pass: "712s" },
+      { id: 34, user: "md52", pass: "823t" },
+      { id: 35, user: "me63", pass: "934v" },
+      { id: 36, user: "mf74", pass: "156w" },
+      { id: 37, user: "na18", pass: "267x" },
+      { id: 38, user: "nb31", pass: "378y" },
+      { id: 39, user: "nc42", pass: "489z" },
+      { id: 40, user: "nd53", pass: "591a" },
+      { id: 41, user: "ne64", pass: "612b" },
+      { id: 42, user: "nf75", pass: "723c" },
+      { id: 43, user: "pa19", pass: "834d" },
+      { id: 44, user: "pb32", pass: "945e" },
+      { id: 45, user: "pc43", pass: "167f" },
+      { id: 46, user: "pd54", pass: "278g" },
+      { id: 47, user: "pe65", pass: "389h" },
+      { id: 48, user: "pf76", pass: "491j" },
+      { id: 49, user: "qa21", pass: "512k" },
+      { id: 50, user: "qb33", pass: "623m" },
+      { id: 51, user: "qc44", pass: "734n" },
+      { id: 52, user: "qd55", pass: "845p" },
+      { id: 53, user: "qe66", pass: "956q" },
+      { id: 54, user: "qf77", pass: "178r" },
+      { id: 55, user: "ra22", pass: "289s" },
+      { id: 56, user: "rb34", pass: "391t" },
+      { id: 57, user: "rc45", pass: "412v" },
+      { id: 58, user: "rd56", pass: "523w" },
+      { id: 59, user: "re67", pass: "634x" },
+      { id: 60, user: "rf78", pass: "745y" },
+      { id: 61, user: "sa23", pass: "856z" },
+      { id: 62, user: "sb35", pass: "967a" },
+      { id: 63, user: "sc46", pass: "189b" },
+      { id: 64, user: "sd57", pass: "291c" },
+      { id: 65, user: "se68", pass: "312d" },
+      { id: 66, user: "sf79", pass: "423e" },
+      { id: 67, user: "ta24", pass: "534f" },
+      { id: 68, user: "tb36", pass: "645g" },
+      { id: 69, user: "tc47", pass: "756h" },
+      { id: 70, user: "td58", pass: "867j" },
+      { id: 71, user: "te69", pass: "978k" },
+      { id: 72, user: "tf81", pass: "192m" },
+      { id: 73, user: "va25", pass: "214n" },
+      { id: 74, user: "vb37", pass: "325p" },
+      { id: 75, user: "vc48", pass: "436q" },
+      { id: 76, user: "vd59", pass: "547r" },
+      { id: 77, user: "ve71", pass: "658s" },
+      { id: 78, user: "vf82", pass: "769t" },
+      { id: 79, user: "wa26", pass: "871v" },
+      { id: 80, user: "wb38", pass: "982w" },
+      { id: 81, user: "wc49", pass: "113x" },
+      { id: 82, user: "wd61", pass: "224y" },
+      { id: 83, user: "we72", pass: "335z" },
+      { id: 84, user: "wf83", pass: "446a" },
+      { id: 85, user: "xa27", pass: "557b" },
+      { id: 86, user: "xb39", pass: "668c" },
+      { id: 87, user: "xc51", pass: "779d" },
+      { id: 88, user: "xd62", pass: "881e" },
+      { id: 89, user: "xe73", pass: "992f" },
+      { id: 90, user: "xf84", pass: "126g" },
+      { id: 91, user: "ya28", pass: "237h" },
+      { id: 92, user: "yb41", pass: "348j" },
+      { id: 93, user: "yc52", pass: "459k" },
+      { id: 94, user: "yd63", pass: "561m" },
+      { id: 95, user: "ye74", pass: "672n" },
+      { id: 96, user: "za29", pass: "783p" },
+      { id: 97, user: "zb42", pass: "894q" },
+      { id: 98, user: "zc53", pass: "915r" },
+      { id: 99, user: "zd64", pass: "136s" },
+      { id: 100, user: "ze75", pass: "247t" }
+    ];
+
+    // Clave única para no mezclarse con el primer gestor
+    const STORAGE_KEY = 'gestor_usuarios_lote2';
+
+    // Estado de la aplicación
+    let state = [];
+    let currentFilter = 'all'; // 'all' | 'available' | 'assigned'
+    let searchQuery = '';
+
+    // =========================================================================
+    // REFERENCIAS DEL DOM
+    // =========================================================================
+    const accountsListEl = document.getElementById('accounts-list');
+    const emptyStateEl = document.getElementById('empty-state');
+    const resultsInfoEl = document.getElementById('results-info');
+    const searchInputEl = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const statTotalEl = document.getElementById('stat-total');
+    const statAvailableEl = document.getElementById('stat-available');
+    const statAssignedEl = document.getElementById('stat-assigned');
+    const progressBarEl = document.getElementById('progress-bar');
+    const progressPercentEl = document.getElementById('progress-percent');
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const nextAvailableBtn = document.getElementById('next-available-btn');
+    const exportCsvBtn = document.getElementById('export-csv-btn');
+    const resetAllBtn = document.getElementById('reset-all-btn');
+    const confirmModal = document.getElementById('confirm-modal');
+    const cancelResetBtn = document.getElementById('cancel-reset-btn');
+    const confirmResetBtn = document.getElementById('confirm-reset-btn');
+    const toastContainer = document.getElementById('toast-container');
+
+    // =========================================================================
+    // UTILIDADES DE ALMACENAMIENTO LOCAL (localStorage)
+    // =========================================================================
+    function createDefaultState() {
+      return INITIAL_ACCOUNTS.map(acc => ({
+        id: acc.id,
+        user: acc.user,
+        pass: acc.pass,
+        assigned: false,
+        note: '',
+        assignedAt: null
+      }));
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 100) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Error al cargar localStorage:', err);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Error al guardar en localStorage:', err);
+        showToast('No se pudo guardar en el almacenamiento local', 'error');
+      }
+    }
+
+    // =========================================================================
+    // UTILIDAD DE COPIADO AL PORTAPAPELES (Compatible con iframes y móviles)
+    // =========================================================================
+    function copyToClipboard(text, buttonEl = null, labelToast = '¡Copiado!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (err) {
+        console.error('Fallback execCommand error:', err);
+      }
+      document.body.removeChild(textarea);
+
+      if (success) {
+        showToast(labelToast, 'success');
+        if (buttonEl) {
+          const originalHTML = buttonEl.dataset.originalHtml || buttonEl.innerHTML;
+          buttonEl.dataset.originalHtml = originalHTML;
+          buttonEl.innerHTML = `
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span class="text-emerald-300 font-semibold">¡Copiado!</span>
+          `;
+          buttonEl.classList.add('border-emerald-500/60', 'bg-emerald-500/10');
+          clearTimeout(buttonEl._copyTimer);
+          buttonEl._copyTimer = setTimeout(() => {
+            buttonEl.innerHTML = buttonEl.dataset.originalHtml;
+            buttonEl.classList.remove('border-emerald-500/60', 'bg-emerald-500/10');
+          }, 1400);
+        }
+      } else {
+        showToast('No se pudo copiar automáticamente', 'error');
+      }
+    }
+
+    // =========================================================================
+    // NOTIFICACIONES TOAST
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-800 border-emerald-500/50 text-emerald-200',
+        info: 'bg-slate-800 border-indigo-500/50 text-indigo-200',
+        warning: 'bg-slate-800 border-amber-500/50 text-amber-200',
+        error: 'bg-slate-800 border-rose-500/50 text-rose-200',
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border shadow-xl text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDateTime(isoString) {
+      if (!isoString) return '';
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleString('es-VE', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN DE ESTADÍSTICAS
+    // =========================================================================
+    function updateStats() {
+      const total = state.length;
+      const assigned = state.filter(item => item.assigned).length;
+      const available = total - assigned;
+      const percent = total > 0 ? Math.round((assigned / total) * 100) : 0;
+
+      statTotalEl.textContent = total;
+      statAvailableEl.textContent = available;
+      statAssignedEl.textContent = assigned;
+      progressBarEl.style.width = `${percent}%`;
+      progressPercentEl.textContent = `${percent}% asignado`;
+    }
+
+    // =========================================================================
+    // FILTRADO Y RENDERIZADO DE LA LISTA
+    // =========================================================================
+    function getFilteredAccounts() {
+      const q = searchQuery.trim().toLowerCase();
+      return state.filter(item => {
+        if (currentFilter === 'available' && item.assigned) return false;
+        if (currentFilter === 'assigned' && !item.assigned) return false;
+
+        if (!q) return true;
+        return (
+          String(item.id).includes(q) ||
+          item.user.toLowerCase().includes(q) ||
+          item.pass.toLowerCase().includes(q) ||
+          (item.note && item.note.toLowerCase().includes(q))
+        );
+      });
+    }
+
+    function renderAccounts() {
+      const filtered = getFilteredAccounts();
+      accountsListEl.innerHTML = '';
+
+      if (searchQuery.trim() || currentFilter !== 'all') {
+        resultsInfoEl.classList.remove('hidden');
+        resultsInfoEl.textContent = `Mostrando ${filtered.length} de ${state.length} cuentas`;
+      } else {
+        resultsInfoEl.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+      emptyStateEl.classList.add('hidden');
+
+      const fragment = document.createDocumentFragment();
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.id = `account-card-${item.id}`;
+        const isAssigned = item.assigned;
+
+        card.className = `rounded-2xl border p-3.5 sm:p-4 transition-all duration-200 ${
+          isAssigned
+            ? 'bg-slate-900/50 border-slate-800/90 opacity-80 hover:opacity-100'
+            : 'bg-slate-900 border-slate-700/80 hover:border-indigo-500/40 shadow-sm'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex flex-col xl:flex-row xl:items-center gap-3.5">
+            <!-- Número e Identificadores -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+              <!-- Número # -->
+              <div class="w-11 h-10 rounded-xl flex items-center justify-center font-mono text-sm font-bold shrink-0 ${
+                isAssigned
+                  ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                  : 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/25'
+              }">
+                #${item.id}
+              </div>
+
+              <!-- Usuario + Botón Copiar -->
+              <div class="flex items-center gap-1.5 bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-1.5">
+                <div class="flex flex-col">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold leading-none mb-0.5">Usuario</span>
+                  <span class="font-mono text-sm sm:text-base font-semibold tracking-wider ${isAssigned ? 'text-slate-400 line-through decoration-slate-500/70' : 'text-white'}">${escapeHtml(item.user)}</span>
+                </div>
+                <button
+                  type="button"
+                  data-action="copy-user"
+                  data-id="${item.id}"
+                  class="ml-1.5 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer"
+                  title="Copiar usuario"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                  </svg>
+                  <span class="hidden sm:inline">Copiar</span>
+                </button>
+              </div>
+
+              <!-- Contraseña + Botón Copiar -->
+              <div class="flex items-center gap-1.5 bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-1.5">
+                <div class="flex flex-col">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold leading-none mb-0.5">Clave</span>
+                  <span class="font-mono text-sm sm:text-base font-semibold tracking-wider ${isAssigned ? 'text-slate-400 line-through decoration-slate-500/70' : 'text-emerald-300'}">${escapeHtml(item.pass)}</span>
+                </div>
+                <button
+                  type="button"
+                  data-action="copy-pass"
+                  data-id="${item.id}"
+                  class="ml-1.5 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer"
+                  title="Copiar contraseña"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                  </svg>
+                  <span class="hidden sm:inline">Copiar</span>
+                </button>
+              </div>
+
+              <!-- Botón Copiar Ambos -->
+              <button
+                type="button"
+                data-action="copy-both"
+                data-id="${item.id}"
+                class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/35 transition-all active:scale-95 cursor-pointer shrink-0"
+                title="Copiar usuario y contraseña juntos y marcar como asignado"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <span>Copiar ambos</span>
+              </button>
+            </div>
+
+            <!-- Nota de cliente + Estado / Fecha -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 xl:w-[44%]">
+              <!-- Campo editable de nota / cliente -->
+              <div class="relative flex-1 min-w-0">
+                <input
+                  type="text"
+                  data-action="note"
+                  data-id="${item.id}"
+                  value="${escapeHtml(item.note)}"
+                  placeholder="Nota / nombre del cliente..."
+                  class="w-full bg-slate-950/60 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                />
+              </div>
+
+              <!-- Botón Toggle Asignado / Disponible -->
+              <div class="flex flex-col items-stretch sm:items-end shrink-0 gap-1">
+                <button
+                  type="button"
+                  data-action="toggle-assign"
+                  data-id="${item.id}"
+                  class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer border ${
+                    isAssigned
+                      ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/40'
+                      : 'bg-emerald-600/90 hover:bg-emerald-500 text-white border-emerald-500/50 shadow-sm'
+                  }"
+                >
+                  ${
+                    isAssigned
+                      ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Asignado</span>`
+                      : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Marcar asignado</span>`
+                  }
+                </button>
+                ${
+                  isAssigned && item.assignedAt
+                    ? `<span class="text-[10px] text-slate-500 font-mono text-center sm:text-right">${formatDateTime(item.assignedAt)}</span>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+        `;
+
+        fragment.appendChild(card);
+      });
+
+      accountsListEl.appendChild(fragment);
+    }
+
+    // =========================================================================
+    // MANEJO DE EVENTOS (Delegación)
+    // =========================================================================
+    function markAsAssigned(item) {
+      if (!item.assigned) {
+        item.assigned = true;
+        item.assignedAt = new Date().toISOString();
+        saveState();
+        updateStats();
+        renderAccounts();
+        return true;
+      }
+      return false;
+    }
+
+    accountsListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const id = Number(btn.dataset.id);
+      const item = state.find(a => a.id === id);
+      if (!item) return;
+
+      if (action === 'copy-user') {
+        copyToClipboard(item.user, btn, `Usuario #${item.id} copiado: ${item.user}`);
+      } else if (action === 'copy-pass') {
+        copyToClipboard(item.pass, btn, `Contraseña #${item.id} copiada`);
+      } else if (action === 'copy-both') {
+        const text = `Usuario: ${item.user}\nContraseña: ${item.pass}`;
+        const wasNewlyAssigned = markAsAssigned(item);
+        const toastMsg = wasNewlyAssigned
+          ? `¡Cuenta #${item.id} copiada y marcada como asignada!`
+          : `¡Usuario y clave #${item.id} copiados!`;
+        copyToClipboard(text, btn, toastMsg);
+      } else if (action === 'toggle-assign') {
+        item.assigned = !item.assigned;
+        item.assignedAt = item.assigned ? new Date().toISOString() : null;
+        saveState();
+        updateStats();
+        renderAccounts();
+        if (item.assigned) {
+          showToast(`Cuenta #${item.id} (${item.user}) marcada como asignada`, 'warning');
+        } else {
+          showToast(`Cuenta #${item.id} (${item.user}) vuelta a disponible`, 'info');
+        }
+      }
+    });
+
+    // Guardado automático de notas mientras el usuario escribe
+    accountsListEl.addEventListener('input', (e) => {
+      const input = e.target;
+      if (input.dataset.action === 'note') {
+        const id = Number(input.dataset.id);
+        const item = state.find(a => a.id === id);
+        if (item) {
+          item.note = input.value;
+          saveState();
+        }
+      }
+    });
+
+    // Buscador en tiempo real
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderAccounts();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchInputEl.focus();
+      renderAccounts();
+    });
+
+    // Filtros por pestañas
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentFilter = tab.dataset.filter;
+        filterTabs.forEach(t => {
+          t.className = 'filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer text-slate-400 hover:text-white';
+        });
+        if (currentFilter === 'available') {
+          tab.className = 'filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 shadow';
+        } else if (currentFilter === 'assigned') {
+          tab.className = 'filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer bg-amber-600/30 text-amber-300 border border-amber-500/40 shadow';
+        } else {
+          tab.className = 'filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer bg-slate-700 text-white shadow';
+        }
+        renderAccounts();
+      });
+    });
+
+    // Botón "Siguiente disponible"
+    nextAvailableBtn.addEventListener('click', () => {
+      const next = state.find(item => !item.assigned);
+      if (!next) {
+        showToast('¡Todas las cuentas del Lote 2 ya están asignadas!', 'warning');
+        return;
+      }
+
+      const text = `Usuario: ${next.user}\nContraseña: ${next.pass}`;
+      markAsAssigned(next);
+      copyToClipboard(text, null, `¡Cuenta #${next.id} copiada y marcada como asignada! (${next.user} / ${next.pass})`);
+
+      // Asegurar que sea visible para hacer scroll y resaltar
+      if (currentFilter === 'available' || searchQuery.trim() !== '') {
+        currentFilter = 'all';
+        searchQuery = '';
+        searchInputEl.value = '';
+        clearSearchBtn.classList.add('hidden');
+        filterTabs.forEach(t => {
+          if (t.dataset.filter === 'all') {
+            t.className = 'filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer bg-slate-700 text-white shadow';
+          } else {
+            t.className = 'filter-tab px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer text-slate-400 hover:text-white';
+          }
+        });
+        renderAccounts();
+      }
+
+      setTimeout(() => {
+        const card = document.getElementById(`account-card-${next.id}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.remove('pulse-highlight');
+          void card.offsetWidth;
+          card.classList.add('pulse-highlight');
+        }
+      }, 60);
+    });
+
+    // Exportar a CSV
+    exportCsvBtn.addEventListener('click', () => {
+      const headers = ['Numero', 'Usuario', 'Contrasena', 'Estado', 'Nota_Cliente', 'Fecha_Asignacion'];
+      const rows = state.map(item => [
+        item.id,
+        item.user,
+        item.pass,
+        item.assigned ? 'Asignado' : 'Disponible',
+        `"${(item.note || '').replace(/"/g, '""')}"`,
+        item.assignedAt ? `"${formatDateTime(item.assignedAt)}"` : ''
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `usuarios_lote2_respaldo_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Respaldo CSV del Lote 2 descargado', 'success');
+    });
+
+    // Modal Reiniciar Todo
+    resetAllBtn.addEventListener('click', () => {
+      confirmModal.classList.remove('hidden');
+      confirmModal.classList.add('flex');
+    });
+
+    cancelResetBtn.addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+    });
+
+    confirmModal.addEventListener('click', (e) => {
+      if (e.target === confirmModal) {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      }
+    });
+
+    confirmResetBtn.addEventListener('click', () => {
+      state = createDefaultState();
+      saveState();
+      updateStats();
+      renderAccounts();
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+      showToast('Lote 2 reiniciado: 100 cuentas disponibles', 'info');
+    });
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    state = loadState();
+    updateStats();
+    renderAccounts();
+  </script>
+</body>
+</html>
